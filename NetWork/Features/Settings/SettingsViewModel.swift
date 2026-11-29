@@ -61,7 +61,11 @@ final class SettingsViewModel: ObservableObject, UserProfileDataProvider {
     // EditProfileSection will be using this function
     func saveProfile() async {
         do {
-            let photoURL = await changePhoto() ?? ""
+            guard let photoURL = await changePhoto() else {
+                self.errorMessage = "Could not change photo"
+                self.showErrorAlert = true
+                return
+            }
             
             try await service.updateProfile(
                 name: displayName,
@@ -84,7 +88,7 @@ final class SettingsViewModel: ObservableObject, UserProfileDataProvider {
                 return profilePictureURL }
         let storageRef = Storage.storage().reference().child("users/\(Auth.auth().currentUser?.uid ?? "").jpg")
         do {
-            _ = try? await storageRef.putDataAsync(data)
+            _ = try await storageRef.putDataAsync(data)
             let url = try await storageRef.downloadURL()
             return url.absoluteString
         } catch {

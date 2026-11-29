@@ -39,7 +39,12 @@ final class EditServiceViewModel: ObservableObject {
     
     func saveBusinessCard() async {
         do {
-            let bgURL = await changePhoto()
+            guard let bgURL = await changePhoto() else {
+                self.errorMessage = "Could not change background photo"
+                self.showErrorAlert = true
+                return
+            }
+            
             try await service.saveBusinessCard(
                 cardID: cardID,
                 isActive: isActive,
@@ -98,7 +103,7 @@ final class EditServiceViewModel: ObservableObject {
                 return backgroundPic }
         let storageRef = Storage.storage().reference().child("businessCards/\(Auth.auth().currentUser?.uid ?? "")/background.jpg")
         do {
-            _ = try? await storageRef.putDataAsync(data)
+            _ = try await storageRef.putDataAsync(data)
             let url = try await storageRef.downloadURL()
             return url.absoluteString
         } catch {

@@ -12,6 +12,11 @@ import Kingfisher
 public struct EditServiceSection: View {
     @ObservedObject var viewModel: EditServiceViewModel
     @State private var selectedItem: PhotosPickerItem? = nil
+    
+    private func showLoadError() {
+        viewModel.errorMessage = "Could not load background photo"
+        viewModel.showErrorAlert = true
+    }
 
     public var body: some View {
         Section {
@@ -93,9 +98,15 @@ public struct EditServiceSection: View {
                     .buttonStyle(.borderless)
                     .onChange(of: selectedItem) {
                         Task {
-                            if let data = try? await selectedItem?.loadTransferable(type: Data.self),
-                               let image = UIImage(data: data) {
-                                viewModel.selectedBackgroundPic = image
+                            do {
+                                if let data = try await selectedItem?.loadTransferable(type: Data.self),
+                                   let image = UIImage(data: data) {
+                                    viewModel.selectedBackgroundPic = image
+                                } else {
+                                    showLoadError()
+                                }
+                            } catch {
+                                showLoadError()
                             }
                         }
                     }

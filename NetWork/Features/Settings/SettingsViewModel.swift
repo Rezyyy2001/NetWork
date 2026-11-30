@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import FirebaseStorage
 import UIKit
 import FirebaseAuth
 
@@ -83,16 +82,10 @@ final class SettingsViewModel: ObservableObject, UserProfileDataProvider {
     }
     
     func changePhoto() async -> String? {
-        guard let image = selectedImage,
-              let data = image.jpegData(compressionQuality: 0.8) else {
-                return profilePictureURL }
-        let storageRef = Storage.storage().reference().child("users/\(Auth.auth().currentUser?.uid ?? "").jpg")
-        do {
-            _ = try await storageRef.putDataAsync(data)
-            let url = try await storageRef.downloadURL()
-            return url.absoluteString
-        } catch {
-            return nil
-        }
+        await PhotoUploadService.upload(
+            selectedImage,
+            to: "users/\(Auth.auth().currentUser?.uid ?? "").jpg",
+            fallback: profilePictureURL
+        )
     }
 }

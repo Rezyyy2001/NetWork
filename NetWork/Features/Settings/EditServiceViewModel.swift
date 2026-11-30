@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import FirebaseStorage
 import UIKit
 import FirebaseAuth
 
@@ -98,16 +97,10 @@ final class EditServiceViewModel: ObservableObject {
     }
     
     func changePhoto() async -> String? {
-        guard let image = selectedBackgroundPic,
-              let data = image.jpegData(compressionQuality: 0.8) else {
-                return backgroundPic }
-        let storageRef = Storage.storage().reference().child("businessCards/\(Auth.auth().currentUser?.uid ?? "")/background.jpg")
-        do {
-            _ = try await storageRef.putDataAsync(data)
-            let url = try await storageRef.downloadURL()
-            return url.absoluteString
-        } catch {
-            return nil
-        }
+        await PhotoUploadService.upload(
+            selectedBackgroundPic,
+            to: "businessCards/\(Auth.auth().currentUser?.uid ?? "")/background.jpg",
+            fallback: backgroundPic
+        )
     }
 }

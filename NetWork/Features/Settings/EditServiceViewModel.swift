@@ -66,33 +66,24 @@ final class EditServiceViewModel: ObservableObject {
     func fetchUserCard(for serviceType: ServiceType) async {
         do {
             let cards = try await service.fetchUserCard()
-            if let card = cards.first(where: { $0.serviceType == serviceType }) {
-                cardID = card.id
-                self.isActive = card.isActive
-                self.city = card.city
-                self.pricing = card.pricing
-                self.description = card.description
-                self.selectedTags = card.tags
-                self.phoneNumber = card.phoneNumber ?? ""
-                self.email = card.email ?? ""
-                self.insta = card.insta ?? ""
-                self.backgroundPic = card.backgroundPic
-            } else {
-                cardID = nil
-                self.isActive = false
-                self.city = ""
-                self.pricing = 0
-                self.description = ""
-                self.selectedTags = []
-                self.phoneNumber = ""
-                self.email = ""
-                self.insta = ""
-                self.backgroundPic = nil
-            }
+            apply(cards.first(where: { $0.serviceType == serviceType }))
         } catch {
             errorMessage = "Could not find card"
             showErrorAlert = true
         }
+    }
+
+    private func apply(_ card: BusinessCard?) {
+        cardID = card?.id
+        self.isActive = card?.isActive ?? false
+        self.city = card?.city ?? ""
+        self.pricing = card?.pricing ?? 0
+        self.description = card?.description ?? ""
+        self.selectedTags = card?.tags ?? []
+        self.phoneNumber = card?.phoneNumber ?? ""
+        self.email = card?.email ?? ""
+        self.insta = card?.insta ?? ""
+        self.backgroundPic = card?.backgroundPic
     }
     
     func changePhoto() async -> String? {

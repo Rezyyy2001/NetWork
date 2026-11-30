@@ -28,8 +28,8 @@ final class CurrentUserProfileViewModel: ObservableObject, UserProfileDataProvid
     @Published var displayName: String = "Loading..."
     @Published var bio: String? = "No bio available."
     @Published var usualSpot: String? = "Unknown location."
-    @Published var utr: Double? = 0.0
-    @Published var usta: Double? = 0.0
+    @Published var utr: Double = 0.0
+    @Published var usta: Double = 0.0
     @Published var birthday: Date? = nil
     @Published var profilePictureURL: String? = nil
     

@@ -14,8 +14,8 @@ final class SettingsViewModel: ObservableObject, UserProfileDataProvider {
     @Published var isEditingProfile: Bool = false
     
     @Published var displayName: String = ""
-    @Published var utr: Double? = 0.0
-    @Published var usta: Double? = 0.0
+    @Published var utr: Double = 0.0
+    @Published var usta: Double = 0.0
     @Published var usualSpot: String? = nil
     @Published var bio: String? = nil
     @Published var birthday: Date? = nil
@@ -67,8 +67,8 @@ final class SettingsViewModel: ObservableObject, UserProfileDataProvider {
             
             try await service.updateProfile(
                 name: displayName,
-                UTR: utr ?? 0.0,
-                USTA: usta ?? 0.0,
+                UTR: utr,
+                USTA: usta,
                 usualSpot: usualSpot ?? "",
                 bio: bio ?? "",
                 profilePictureURL: photoURL

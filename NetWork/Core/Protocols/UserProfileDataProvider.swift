@@ -14,8 +14,8 @@ protocol UserProfileDataProvider: AnyObject {
     var displayName: String { get set }
     var bio: String? { get set }
     var usualSpot: String? { get set }
-    var utr: Double? { get set }
-    var usta: Double? { get set }
+    var utr: Double { get set }
+    var usta: Double { get set }
     var birthday: Date? { get set }
     var uid: String { get }
     var profilePictureURL: String? { get set }

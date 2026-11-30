@@ -108,7 +108,7 @@ public struct EditProfileSection: View {
                             .frame(width: 100, alignment: .leading)
                             .foregroundColor(.gray)
                         TextField("1-16", text: Binding(
-                            get: { viewModel.utr ?? 0 > 0 ? String(format: "%.1f", viewModel.utr!) : "" },
+                            get: { viewModel.utr > 0 ? String(format: "%.1f", viewModel.utr) : "" },
                             set: { newValue in
                                 if let value = Double(newValue), value >= 1.0, value <= 16.0 {
                                     viewModel.utr = value
@@ -126,7 +126,7 @@ public struct EditProfileSection: View {
                             .frame(width: 100, alignment: .leading)
                             .foregroundColor(.gray)
                         TextField("1-6", text: Binding(
-                            get: { viewModel.usta ?? 0 > 0 ? String(format: "%.1f", viewModel.usta!) : "" },
+                            get: { viewModel.usta > 0 ? String(format: "%.1f", viewModel.usta) : "" },
                             set: { newValue in
                                 if let value = Double(newValue), value >= 1.0, value <= 6.0 {
                                     viewModel.usta = value

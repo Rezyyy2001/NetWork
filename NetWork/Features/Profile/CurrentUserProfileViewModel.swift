@@ -6,7 +6,6 @@
 //
 
 import SwiftUI
-import FirebaseAuth
 
 enum ProfileSheet: Identifiable {
     case settings, friendRequests, messages, confirmedHits
@@ -35,8 +34,8 @@ final class CurrentUserProfileViewModel: ObservableObject, UserProfileDataProvid
     @Published var profilePictureURL: String? = nil
     
     init() {
-        if let currentUser = Auth.auth().currentUser {
-            self.uid = currentUser.uid
+        if let uid = AuthenticationManager.shared.currentUserID {
+            self.uid = uid
             Task { await fetchCurrentUserProfile() }
         } else {
             self.errorMessage = "No user logged in."

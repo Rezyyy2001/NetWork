@@ -7,7 +7,6 @@
 
 import Foundation
 import UIKit
-import FirebaseAuth
 
 @MainActor
 final class EditServiceViewModel: ObservableObject {
@@ -99,7 +98,7 @@ final class EditServiceViewModel: ObservableObject {
     func changePhoto() async -> String? {
         await PhotoUploadService.upload(
             selectedBackgroundPic,
-            to: "businessCards/\(Auth.auth().currentUser?.uid ?? "")/background.jpg",
+            to: "businessCards/\(AuthenticationManager.shared.currentUserID ?? "")/background.jpg",
             fallback: backgroundPic
         )
     }

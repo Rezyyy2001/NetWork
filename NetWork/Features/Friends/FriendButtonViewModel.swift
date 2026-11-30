@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import FirebaseAuth
 
 @MainActor
 final class FriendButtonViewModel: ObservableObject {
@@ -26,7 +25,7 @@ final class FriendButtonViewModel: ObservableObject {
 
     init(targetUserID: String) {
         self.targetUserID = targetUserID
-        self.currentUserID = Auth.auth().currentUser?.uid ?? ""
+        self.currentUserID = AuthenticationManager.shared.currentUserID ?? ""
     }
     
     func checkFriendshipStatus() {

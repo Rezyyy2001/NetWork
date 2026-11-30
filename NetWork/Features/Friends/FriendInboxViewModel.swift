@@ -7,7 +7,6 @@
 
 import Foundation
 import FirebaseFirestore
-import FirebaseAuth
 
 @MainActor
 final class FriendInboxViewModel: ObservableObject {
@@ -16,7 +15,7 @@ final class FriendInboxViewModel: ObservableObject {
     private let service = FriendService()
     
     func fetchPendingRequests() {
-        guard let currentUserID = Auth.auth().currentUser?.uid else { return }
+        guard let currentUserID = AuthenticationManager.shared.currentUserID else { return }
         
         Task {
             self.stubs = await service.fetchPendingRequests(for: currentUserID)

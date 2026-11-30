@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import FirebaseAuth
 
 @MainActor
 final class PostViewModel: ObservableObject {
@@ -40,7 +39,7 @@ final class PostViewModel: ObservableObject {
 
     private func fetchPosterInfo() async {
         guard let profile = try? await CurrentUserService.shared.fetchUserProfile() else { return }
-        guard let uid = Auth.auth().currentUser?.uid else { return }
+        guard let uid = AuthenticationManager.shared.currentUserID else { return }
         posterUID = uid
         posterName = profile.name
         posterUTR = profile.UTR

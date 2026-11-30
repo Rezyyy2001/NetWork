@@ -6,7 +6,6 @@
 //
 
 import FirebaseFirestore
-import FirebaseAuth
 
 @MainActor
 final class ConfirmedHitsViewModel: ObservableObject {
@@ -17,7 +16,7 @@ final class ConfirmedHitsViewModel: ObservableObject {
     func fetchConfirmedHits() {
         Task {
             self.acceptedHitPosts = (try? await service.confirmedHits(
-                for: Auth.auth().currentUser?.uid ?? "",
+                for: AuthenticationManager.shared.currentUserID ?? "",
                 upcoming: showUpcoming
             )) ?? []
         }

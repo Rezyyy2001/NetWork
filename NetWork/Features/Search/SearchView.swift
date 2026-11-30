@@ -11,8 +11,6 @@ struct SearchView: View {
     @StateObject var viewModel = SearchViewModel() // creates an instance of serachViewModel
     
     @State private var selectedUser: UserStub?  // Track selected user
-    //@State private var isShowingProfile = false // Control navigation
-    
 
     var body: some View {
         NavigationStack {
@@ -45,11 +43,7 @@ struct SearchView: View {
             }
             .navigationDestination(item: $selectedUser) { user in
                 UserProfileView(userID: user.id) // Navigate on selection
-                    .onAppear {
-                        print("Navigating to userProfileView for \(user.id)")
-                    }
             }
-            //.navigationTitle("Search Players")
         }
     }
 }

@@ -7,7 +7,6 @@
 
 import Foundation
 import UIKit
-import FirebaseAuth
 
 @MainActor
 final class SettingsViewModel: ObservableObject, UserProfileDataProvider {
@@ -84,7 +83,7 @@ final class SettingsViewModel: ObservableObject, UserProfileDataProvider {
     func changePhoto() async -> String? {
         await PhotoUploadService.upload(
             selectedImage,
-            to: "users/\(Auth.auth().currentUser?.uid ?? "").jpg",
+            to: "users/\(AuthenticationManager.shared.currentUserID ?? "").jpg",
             fallback: profilePictureURL
         )
     }

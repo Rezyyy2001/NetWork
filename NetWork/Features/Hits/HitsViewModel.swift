@@ -6,7 +6,6 @@
 //
 
 import FirebaseFirestore
-import FirebaseAuth
 
 @MainActor
 final class HitsViewModel: ObservableObject {
@@ -39,7 +38,7 @@ final class HitsViewModel: ObservableObject {
         var friendIDs: [String] = []
 
         if isFriends == true {
-            let userID = Auth.auth().currentUser?.uid ?? ""
+            let userID = AuthenticationManager.shared.currentUserID ?? ""
             friendIDs = await friendService.fetchFriendIDs(for: userID)
         }
 

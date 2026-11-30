@@ -17,7 +17,10 @@ public struct EditProfileSection: View {
     private let usualSpotCharacterLimit = 25
     
     var isSaveDisabled: Bool {
-        (viewModel.usualSpot ?? "").count > usualSpotCharacterLimit
+        let trimmedName = viewModel.displayName.trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmedName.isEmpty
+            || viewModel.displayName != trimmedName
+            || (viewModel.usualSpot ?? "").count > usualSpotCharacterLimit
     }
 
     private func showLoadError() {

@@ -9,7 +9,7 @@ import Foundation
 @preconcurrency import FirebaseFirestore
 import FirebaseAuth
 
-final class FriendService: Sendable {
+struct FriendService: Sendable {
     private let db = Firestore.firestore()
 
     func fetchPendingRequests(for currentUserID: String) async -> [UserStub] {
@@ -119,7 +119,7 @@ final class FriendService: Sendable {
         await fetchStubs(for: fetchFriendIDs(for: currentUserID))
     }
 
-    public func fetchFriendIDs(for currentUserID: String) async -> [String] {
+    func fetchFriendIDs(for currentUserID: String) async -> [String] {
         async let asUser1 = db.collection(FirestoreKeys.Collections.friendships)
             .whereField(FirestoreKeys.FriendshipFields.userID1, isEqualTo: currentUserID)
             .whereField(FirestoreKeys.FriendshipFields.status, isEqualTo: FirestoreKeys.FriendshipStatusValue.accepted)

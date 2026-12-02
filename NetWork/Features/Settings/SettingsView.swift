@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-public struct SettingsView: View {
+struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
     
     @StateObject private var settingsViewModel: SettingsViewModel
@@ -19,7 +19,7 @@ public struct SettingsView: View {
         _editServiceViewModel = StateObject(wrappedValue: EditServiceViewModel())
     }
     
-    public var body: some View {
+    var body: some View {
         VStack (alignment: .leading) {
             BackButton()
 

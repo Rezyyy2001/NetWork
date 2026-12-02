@@ -12,7 +12,10 @@ struct UserProfileView: View {
     @StateObject private var userPostsViewModel: UserPostsViewModel
     
     @Environment(\.dismiss) private var dismiss
-    
+
+    @State private var lateRequestWarning: Bool = false
+    @State private var pendingRequestPost: HitPost?
+
     init(userID: String) {
         _otherUserProfileViewModel = StateObject(wrappedValue: OtherUserProfileViewModel(userID: userID))
         _userPostsViewModel = StateObject(wrappedValue: UserPostsViewModel(userID: userID, autoFetch: false))

@@ -44,6 +44,11 @@ struct SearchView: View {
             .navigationDestination(item: $selectedUser) { user in
                 UserProfileView(userID: user.id) // Navigate on selection
             }
+            .alert("Error", isPresented: $viewModel.showErrorAlert) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text(viewModel.errorMessage)
+            }
         }
     }
 }

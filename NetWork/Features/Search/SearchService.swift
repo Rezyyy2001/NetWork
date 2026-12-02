@@ -7,7 +7,7 @@
 
 @preconcurrency import Firebase
 
-final class SearchService: Sendable {
+public struct SearchService: Sendable {
     private let db = Firestore.firestore()
 
     func searchUsers(matching searchText: String) async -> [UserStub] {

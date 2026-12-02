@@ -8,10 +8,10 @@
 import FirebaseFirestore
 
 @MainActor
-final class HitsViewModel: ObservableObject {
+final class HitsViewModel: ObservableObject, HitRequestTracking {
     private let postService = PostService()
     private let friendService = FriendService()
-    private let hitRequestService = HitRequestService()
+    let hitRequestService = HitRequestService()
     
     @Published var hits: [HitPost] = []
     
@@ -52,28 +52,6 @@ final class HitsViewModel: ObservableObject {
         )) ?? []
     }
     
-    func sendRequest(for post: HitPost) {
-        Task {
-            do {
-                try await hitRequestService.sendRequest(postID: post.id, posterID: post.userID)
-                requestedPostIDs.insert(post.id)
-            } catch {
-                errorMessage = "Couldn't send request"
-            }
-        }
-    }
-
-    func cancelRequest(for post: HitPost) {
-        Task {
-            do {
-                try await hitRequestService.cancelRequest(postID: post.id)
-                requestedPostIDs.remove(post.id)
-            } catch {
-                errorMessage = "Couldn't cancel request"
-            }
-        }
-    }
-    
     func fetchExistingRequests() {
         Task {
             let postIDs = await hitRequestService.fetchExistingRequests()
@@ -86,17 +64,5 @@ final class HitsViewModel: ObservableObject {
             let postIDs = await hitRequestService.fetchAcceptedRequests()
             acceptedPostIDs = Set(postIDs)
         }
-    }
-    
-    func isRequestingLate(for post: HitPost) -> Bool {
-        post.date.isWithin(HitRequestService.lateWarningWindow) && !post.date.hasPassed
-    }
-    
-    func hitHasPassed(for post: HitPost) -> Bool {
-        return post.date.hasPassed
-    }
-
-    func minutesUntilHit(for post: HitPost) -> Int {
-        post.date.minutesFromNow
     }
 }

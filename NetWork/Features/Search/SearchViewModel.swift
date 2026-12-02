@@ -17,17 +17,27 @@ final class SearchViewModel: ObservableObject {
     @Published var showErrorAlert: Bool = false
 
     private let service = SearchService()
+    private var searchTask: Task<Void, Never>?
 
     // searches users in firestore database
     func searchUsers() {
+        searchTask?.cancel()
+
         guard !searchText.trimmingCharacters(in: .whitespaces).isEmpty else {
             searchResults = []
             return
         }
-        Task {
+
+        searchTask = Task {
+            try? await Task.sleep(nanoseconds: 200_000_000)
+            guard !Task.isCancelled else { return }
+
             do {
-                self.searchResults = try await service.searchUsers(matching: searchText)
+                let results = try await service.searchUsers(matching: searchText)
+                guard !Task.isCancelled else { return }
+                self.searchResults = results
             } catch {
+                guard !Task.isCancelled else { return }
                 self.errorMessage = "Could not search for players"
                 self.showErrorAlert = true
             }

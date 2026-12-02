@@ -13,7 +13,9 @@ final class SearchViewModel: ObservableObject {
     
     @Published var searchText: String = "" // The string that is entered in the search bar
     @Published var searchResults: [UserStub] = [] // spits back an array of userStubs matching the searchText string
-    
+    @Published var errorMessage: String = ""
+    @Published var showErrorAlert: Bool = false
+
     private let service = SearchService()
 
     // searches users in firestore database
@@ -23,7 +25,12 @@ final class SearchViewModel: ObservableObject {
             return
         }
         Task {
-            self.searchResults = await service.searchUsers(matching: searchText)
+            do {
+                self.searchResults = try await service.searchUsers(matching: searchText)
+            } catch {
+                self.errorMessage = "Could not search for players"
+                self.showErrorAlert = true
+            }
         }
     }
 }

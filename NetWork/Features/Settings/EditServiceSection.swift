@@ -9,7 +9,7 @@ import SwiftUI
 import PhotosUI
 import Kingfisher
 
-public struct EditServiceSection: View {
+struct EditServiceSection: View {
     @ObservedObject var viewModel: EditServiceViewModel
     @State private var selectedItem: PhotosPickerItem? = nil
     
@@ -18,7 +18,7 @@ public struct EditServiceSection: View {
         viewModel.showErrorAlert = true
     }
 
-    public var body: some View {
+    var body: some View {
         Section {
             Button(action: {
                 withAnimation {

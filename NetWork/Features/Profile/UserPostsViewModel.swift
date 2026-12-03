@@ -8,12 +8,16 @@
 import Foundation
 
 @MainActor
-final class UserPostsViewModel: ObservableObject {
+final class UserPostsViewModel: ObservableObject, HitRequestTracking {
     private let service = PostService()
-    
+    let hitRequestService = HitRequestService()
+
     @Published var hits: [HitPost] = []
     @Published var active: Bool = true
-    
+    @Published var requestedPostIDs: Set<String> = []
+    @Published var acceptedPostIDs: Set<String> = []
+    @Published var errorMessage: String?
+
     private let userID: String
     
     init(userID: String, autoFetch: Bool = true) {

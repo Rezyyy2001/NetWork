@@ -19,15 +19,27 @@ final class UserPostsViewModel: ObservableObject, HitRequestTracking {
     @Published var errorMessage: String?
 
     private let userID: String
-    
+    private var fetchTask: Task<Void, Never>?
+
     init(userID: String, autoFetch: Bool = true) {
         self.userID = userID
         if autoFetch {
-            Task { try? await fetchUserPosts() }
+            fetchUserPosts()
         }
     }
-    
-    func fetchUserPosts() async throws {
-        self.hits = try await service.fetchUserPosts(userID: userID, active: active)
+
+    func fetchUserPosts() {
+        fetchTask?.cancel()
+        let targetActive = active
+        fetchTask = Task {
+            do {
+                let result = try await service.fetchUserPosts(userID: userID, active: targetActive)
+                guard !Task.isCancelled else { return }
+                hits = result
+            } catch {
+                guard !Task.isCancelled else { return }
+                errorMessage = error.localizedDescription
+            }
+        }
     }
 }

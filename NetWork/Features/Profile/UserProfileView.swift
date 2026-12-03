@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import FirebaseAuth
 
 struct UserProfileView: View {
     @StateObject private var otherUserProfileViewModel: OtherUserProfileViewModel
@@ -40,7 +41,22 @@ struct UserProfileView: View {
                     }
 
                     ForEach(userPostsViewModel.hits) { post in
-                        PostPreviewCard(post: post, showConfirm: false, onConfirm: {}, onJoinRequest: {}, onCancelRequest: {})
+                        PostPreviewCard(post: post,
+                                        showConfirm: false,
+                                        onConfirm: {},
+                                        showJoinButton: post.userID != Auth.auth().currentUser?.uid,
+                                        onJoinRequest: {
+                                            if userPostsViewModel.isRequestingLate(for: post) {
+                                                pendingRequestPost = post
+                                                lateRequestWarning = true
+                                            } else {
+                                                userPostsViewModel.sendRequest(for: post)
+                                            }
+                                        },
+                                        isRequested: userPostsViewModel.requestedPostIDs.contains(post.id),
+                                        onCancelRequest: { userPostsViewModel.cancelRequest(for: post) },
+                                        isAccepted: userPostsViewModel.acceptedPostIDs.contains(post.id)
+                        )
                     }
                 }
                 Spacer()
@@ -50,6 +66,8 @@ struct UserProfileView: View {
             .onChange(of: otherUserProfileViewModel.friendshipStatus) { _, status in
                 if status == .friends {
                     Task { try? await userPostsViewModel.fetchUserPosts() }
+                    userPostsViewModel.fetchExistingRequests()
+                    userPostsViewModel.fetchAcceptedRequests()
                 }
             }
             .toolbar {
@@ -58,7 +76,36 @@ struct UserProfileView: View {
                 }
             }
             .navigationBarBackButtonHidden(true)
+            .alert("Error", isPresented: Binding(
+                get: { userPostsViewModel.errorMessage != nil },
+                set: { if !$0 { userPostsViewModel.errorMessage = nil } }
+            )) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text(userPostsViewModel.errorMessage ?? "")
+            }
+            .alert("Requesting Late", isPresented: $lateRequestWarning) {
+                Button("Cancel", role: .cancel) {
+                    pendingRequestPost = nil
+                }
+                Button("Request Anyway") {
+                    if let post = pendingRequestPost {
+                        userPostsViewModel.sendRequest(for: post)
+                    }
+                    pendingRequestPost = nil
+                }
+            } message: {
+                Text(lateRequestMessage)
+            }
         }
+    }
+
+    private var lateRequestMessage: String {
+        guard let post = pendingRequestPost else {
+            return "Request anyway?"
+        }
+        let minutesRemaining = userPostsViewModel.minutesUntilHit(for: post)
+        return "This hit starts in \(minutesRemaining) minute\(minutesRemaining == 1 ? "" : "s"). The host may already have plans set, but they could still accept you."
     }
 }
 

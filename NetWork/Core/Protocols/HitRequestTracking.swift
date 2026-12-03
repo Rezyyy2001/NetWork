@@ -38,6 +38,20 @@ extension HitRequestTracking {
         }
     }
 
+    func fetchExistingRequests() {
+        Task {
+            let postIDs = await hitRequestService.fetchExistingRequests()
+            requestedPostIDs = Set(postIDs)
+        }
+    }
+
+    func fetchAcceptedRequests() {
+        Task {
+            let postIDs = await hitRequestService.fetchAcceptedRequests()
+            acceptedPostIDs = Set(postIDs)
+        }
+    }
+
     func isRequestingLate(for post: HitPost) -> Bool {
         post.date.isWithin(HitRequestService.lateWarningWindow) && !post.date.hasPassed
     }

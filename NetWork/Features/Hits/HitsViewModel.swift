@@ -51,18 +51,4 @@ final class HitsViewModel: ObservableObject, HitRequestTracking {
             friendIDs: friendIDs
         )) ?? []
     }
-    
-    func fetchExistingRequests() {
-        Task {
-            let postIDs = await hitRequestService.fetchExistingRequests()
-            requestedPostIDs = Set(postIDs)
-        }
-    }
-    
-    func fetchAcceptedRequests() {
-        Task {
-            let postIDs = await hitRequestService.fetchAcceptedRequests()
-            acceptedPostIDs = Set(postIDs)
-        }
-    }
 }

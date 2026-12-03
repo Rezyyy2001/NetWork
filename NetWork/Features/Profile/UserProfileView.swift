@@ -63,6 +63,13 @@ struct UserProfileView: View {
             }
             .padding(.horizontal, 2)
             .ignoresSafeArea(.container, edges: .horizontal)
+            .task {
+                if otherUserProfileViewModel.friendshipStatus == .friends {
+                    try? await userPostsViewModel.fetchUserPosts()
+                    userPostsViewModel.fetchExistingRequests()
+                    userPostsViewModel.fetchAcceptedRequests()
+                }
+            }
             .onChange(of: otherUserProfileViewModel.friendshipStatus) { _, status in
                 if status == .friends {
                     Task { try? await userPostsViewModel.fetchUserPosts() }

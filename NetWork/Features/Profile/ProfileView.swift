@@ -29,7 +29,7 @@ struct ProfileView: View {
                     }
                     .pickerStyle(SegmentedPickerStyle())
                     .onChange(of: userPostsViewModel.active) {
-                        Task { try? await userPostsViewModel.fetchUserPosts() }
+                        userPostsViewModel.fetchUserPosts()
                     }
                     
                     ForEach(userPostsViewModel.hits) { post in

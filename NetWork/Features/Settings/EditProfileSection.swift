@@ -165,18 +165,23 @@ struct EditProfileSection: View {
                     }
 
                     Button(action: {
-                        Task { await viewModel.saveProfile()}
+                        Task { await viewModel.saveProfile() }
                     }) {
-                        Text("Save")
-                            .foregroundColor(.white)
-                            .padding()
-                            .frame(maxWidth: .infinity)
-                            .background(Color.blue)
-                            .cornerRadius(10)
+                        Group {
+                            if viewModel.isSaving {
+                                ProgressView().tint(.white)
+                            } else {
+                                Text("Save").foregroundColor(.white)
+                            }
+                        }
+                        .padding()
+                        .frame(maxWidth: .infinity)
+                        .background(isSaveDisabled || viewModel.isSaving ? Color.gray : Color.blue)
+                        .cornerRadius(10)
                     }
                     .buttonStyle(PlainButtonStyle()) // Prevents default button padding
                     .contentShape(Rectangle()) // Ensures only the button’s visible content is tappable
-                    .disabled(isSaveDisabled)
+                    .disabled(isSaveDisabled || viewModel.isSaving)
                 }
                 .padding(.vertical)
             }

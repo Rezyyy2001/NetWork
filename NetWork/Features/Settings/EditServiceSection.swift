@@ -208,10 +208,17 @@ struct EditServiceSection: View {
                             .labelsHidden()
                         Text("Active")
                         Spacer()
-                        Button("Save") {
+                        Button {
                             Task { await viewModel.saveBusinessCard() }
+                        } label: {
+                            if viewModel.isSaving {
+                                ProgressView()
+                            } else {
+                                Text("Save")
+                            }
                         }
                         .buttonStyle(.borderedProminent)
+                        .disabled(viewModel.isSaving)
                     }
                     .padding()
                     .background(Color(.systemGray6))

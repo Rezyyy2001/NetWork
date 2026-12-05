@@ -30,12 +30,17 @@ final class EditServiceViewModel: ObservableObject {
     @Published var isEditingService: Bool = false
     
     @Published var selectedServiceType: ServiceType? = nil
-    
+
+    @Published var isSaving = false
+
     private var cardID: String? = nil
 
     private let service = BusinessCardService()
     
     func saveBusinessCard() async {
+        guard !isSaving else { return }
+        isSaving = true
+        defer { isSaving = false }
         do {
             guard let bgURL = await changePhoto() else {
                 self.errorMessage = "Could not change background photo"

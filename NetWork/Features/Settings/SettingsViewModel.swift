@@ -27,7 +27,9 @@ final class SettingsViewModel: ObservableObject, UserProfileDataProvider {
     @Published var errorMessage = ""
     
     @Published var selectedImage: UIImage? = nil
-    
+
+    @Published var isSaving = false
+
     private let service = CurrentUserService.shared
     
     private let authState: AuthState
@@ -58,6 +60,9 @@ final class SettingsViewModel: ObservableObject, UserProfileDataProvider {
     
     // EditProfileSection will be using this function
     func saveProfile() async {
+        guard !isSaving else { return }
+        isSaving = true
+        defer { isSaving = false }
         do {
             guard let photoURL = await changePhoto() else {
                 self.errorMessage = "Could not change photo"

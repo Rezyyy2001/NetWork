@@ -1,59 +1,68 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+Engineering notes for working in this codebase: how it's built, how it's structured, and the conventions new code is expected to follow.
 
 ## Project Overview
 
-NetWork is a SwiftUI iOS social networking app for tennis players. It uses Firebase (Auth, Firestore, Analytics) as its backend and Google Places API for location/court search.
+NetWork is a SwiftUI iOS app for tennis players to find hitting partners. Players post "hits" (a time and court to play), others request to join, and the poster accepts. The app also includes friends, real-time chat, and a swipeable marketplace of player services (stringing, lessons, paid hits).
+
+**Stack:** SwiftUI, Swift Concurrency (async/await, `@MainActor`), Firebase (Auth, Firestore, Storage), Google Places API.
 
 ## Build & Run
 
-This is a pure Xcode project — no SPM, CocoaPods, or Makefile.
+This is a pure Xcode project — no SPM manifest, CocoaPods, or Makefile.
 
 - **Build/Run:** Open `NetWork.xcodeproj` in Xcode, select a simulator, and press ⌘R.
-- **API Keys:** `Secrets.xcconfig` is injected at build time via `Info.plist`. The `Secrets` enum reads from the bundle at runtime.
+- **API Keys:** `Secrets.xcconfig` (git-ignored) is injected at build time via `Info.plist`; the `Secrets` enum reads the values from the bundle at runtime.
 - **Firebase:** `GoogleService-Info.plist` must be present for Firebase to initialize.
-- **No test target exists** in the project; there is no `xcodebuild test` command to run.
+- **No test target exists** yet, so there is no `xcodebuild test` command to run.
 
 ## Architecture
 
-**MVVM with a Service Layer.** The pattern is consistent across all features:
+**MVVM with a Service Layer**, applied consistently across every feature:
 
 ```
 View  →  ViewModel (@MainActor, ObservableObject)  →  Service  →  Firebase / URLSession
 ```
 
-- **ViewModels** are `final class`, always marked `@MainActor`, expose `@Published` state.
-- **Services** handle all Firebase/network I/O; they are `Sendable` structs or singletons.
-- **No coordinator pattern** — navigation is SwiftUI-native (`NavigationStack`, `navigationDestination`, `sheet`).
-- **Auth routing** lives in `App/AuthState.swift` (ObservableObject). `ContentView` switches between login and home based on it; a UUID reset forces SwiftUI to re-init the home tree on sign-out.
+- **ViewModels** are `final class`, always `@MainActor`, and expose `@Published` state.
+- **Services** own all Firebase and network I/O. They are stateless structs, except the `CurrentUserService` singleton.
+- **Navigation** is SwiftUI-native (`NavigationStack`, `navigationDestination`, `sheet`); there is no coordinator layer.
+- **Auth routing** lives in `App/AuthState.swift`. `ContentView` switches between login and home based on it, and resets a UUID on sign-out to force SwiftUI to rebuild the home view tree from scratch.
+- **Shared behavior via protocols:** `UserProfileDataProvider` lets one profile UI render either the current user or another user; `HitRequestTracking` gives any ViewModel that shows hit posts the same send/cancel/accept request logic through a protocol extension.
 
 ## Directory Layout
 
 ```
 NetWork/
-├── App/                  # Entry point, AppDelegate (Firebase init), AuthState
+├── App/                  # Entry point, AppDelegate (Firebase init), AuthState, root ContentView/HomeView
 ├── Core/
-│   ├── Extensions/       # Date.age, etc.
-│   ├── Models/           # Shared data types (UserProfile, Message, UserStub, FriendshipStatus)
-│   └── Protocols/        # UserProfileDataProvider (@MainActor protocol)
+│   ├── Constants/        # FirestoreKeys — collection and field names
+│   ├── Extensions/       # Date timing helpers, Color, layout helpers
+│   ├── Models/           # Shared data types (UserProfile, HitPost, HitRequest, ConfirmedHit, BusinessCard, Message, UserStub, ...)
+│   ├── Protocols/        # UserProfileDataProvider, HitRequestTracking
+│   └── Services/         # Shared services (GooglePlacesService)
 ├── Features/
 │   ├── Authentication/   # Login, Signup, AuthenticationManager (singleton)
-│   ├── Chat/             # Real-time Firestore messaging, ListenerRegistration cleanup in deinit
-│   ├── Friends/          # Friend requests & list; FriendService handles all Firestore queries
-│   ├── Profile/          # CurrentUser vs OtherUser split into separate services & view models
-│   ├── Search/           # User search (Firestore) + GooglePlacesService (URLSession)
-│   ├── Post/             # Create posts with location autocomplete
-│   ├── Settings/         # Profile editing, sign-out
-│   └── Local/            # Stub feature (minimal)
-└── Reusables/            # Shared UI: CustomTabView, InputView, StubView, PlaceSuggestionView
+│   ├── Hits/             # Main feed of open hit posts, filters, and join requests (HitRequestService)
+│   ├── Post/             # Create a hit with Google Places location autocomplete; review requesters
+│   ├── ConfirmedHits/    # Upcoming and past hits the user has been accepted into
+│   ├── Business/         # Swipeable card stack of player services (stringing, lessons, paid hits)
+│   ├── Chat/             # Real-time Firestore messaging and conversation list
+│   ├── Friends/          # Friend requests, inbox, and friend counts (FriendService)
+│   ├── Profile/          # Current-user and other-user profiles, each with its own service and view model
+│   ├── Search/           # User search (Firestore)
+│   └── Settings/         # Profile and service-card editing, photo upload (Firebase Storage), sign-out
+└── Reusables/            # Shared UI: CustomTabView, InputView, LoadingButton, PlaceSuggestionView, ...
 ```
 
 ## Key Conventions
 
-- **Strict concurrency:** All Firebase imports use `@preconcurrency import FirebaseFirestore` (and Auth) to suppress Sendable warnings without hiding real issues.
-- **Firestore listeners** must be stored as `ListenerRegistration` and removed in `deinit`.
-- **`@DocumentID`** is used on Firestore-mapped model IDs (e.g., `Message`).
-- **`UserStub`** is a lightweight reference type used when a full `UserProfile` isn't needed (e.g., friend lists, search results).
-- **Singletons:** `AuthenticationManager.shared` and `CurrentUserService.shared` — do not create additional instances.
+- **Firestore keys:** collection and field names come from `FirestoreKeys`; never hard-code Firestore strings.
+- **Concurrency:** Firebase types aren't fully `Sendable`-annotated, so imports that trigger Sendable warnings use `@preconcurrency import`.
+- **Overlapping async work:** when a user action can fire repeatedly (search typing, picker toggles, Save taps), the ViewModel either keeps the in-flight `Task` and cancels it before starting a new one, or guards with a flag like `isSaving`, so stale results never overwrite newer ones and writes are never duplicated.
+- **Firestore listeners** are stored as `ListenerRegistration` and removed in `deinit`.
+- **`UserStub`** is a lightweight value type used when a full `UserProfile` isn't needed (e.g., friend lists, search results).
+- **Singletons:** `AuthenticationManager.shared` and `CurrentUserService.shared`; do not create additional instances.
+- **No force-unwraps:** optionals are handled with `guard let`, `if let`, or `??`.
 - **Google Places** calls are made directly via `URLSession` in `GooglePlacesService`; the key comes from `Secrets.googlePlacesAPIKey`.

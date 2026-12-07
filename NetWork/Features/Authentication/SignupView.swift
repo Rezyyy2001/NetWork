@@ -28,7 +28,7 @@ struct SignupView: View {
                         .fontWeight(.semibold)
                         .font(.system(size: 13))
                     
-                    let minYear = Calendar.current.date(from: DateComponents(year: 1900)) ?? .distantPast
+                    let minYear = Calendar.current.date(from: DateComponents(year: 1900))!
                     
                     DatePicker(
                         "",

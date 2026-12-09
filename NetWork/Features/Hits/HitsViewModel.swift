@@ -38,7 +38,7 @@ final class HitsViewModel: ObservableObject, HitRequestTracking {
         var friendIDs: [String] = []
 
         if isFriends == true {
-            let userID = AuthenticationManager.shared.currentUserID ?? ""
+            guard let userID = AuthenticationManager.shared.currentUserID else { return }
             friendIDs = await friendService.fetchFriendIDs(for: userID)
         }
 

@@ -92,9 +92,10 @@ final class EditServiceViewModel: ObservableObject {
     }
     
     func changePhoto() async -> String? {
-        await PhotoUploadService.upload(
+        guard let uid = AuthenticationManager.shared.currentUserID else { return nil }
+        return await PhotoUploadService.upload(
             selectedBackgroundPic,
-            to: "businessCards/\(AuthenticationManager.shared.currentUserID ?? "")/background.jpg",
+            to: "businessCards/\(uid)/background.jpg",
             fallback: backgroundPic
         )
     }

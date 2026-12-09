@@ -14,9 +14,10 @@ final class ConfirmedHitsViewModel: ObservableObject {
     @Published var showUpcoming: Bool = true
 
     func fetchConfirmedHits() {
+        guard let uid = AuthenticationManager.shared.currentUserID else { return }
         Task {
             self.acceptedHitPosts = (try? await service.confirmedHits(
-                for: AuthenticationManager.shared.currentUserID ?? "",
+                for: uid,
                 upcoming: showUpcoming
             )) ?? []
         }

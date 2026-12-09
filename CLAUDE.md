@@ -28,7 +28,7 @@ View  →  ViewModel (@MainActor, ObservableObject)  →  Service  →  Firebase
 - **ViewModels** are `final class`, always `@MainActor`, and expose `@Published` state.
 - **Services** own all Firebase and network I/O. They are stateless structs, except the `CurrentUserService` singleton.
 - **Navigation** is SwiftUI-native (`NavigationStack`, `navigationDestination`, `sheet`); there is no coordinator layer.
-- **Auth routing** lives in `App/AuthState.swift`. `ContentView` switches between login and home based on it, and resets a UUID on sign-out to force SwiftUI to rebuild the home view tree from scratch.
+- **Auth routing:** `AuthState` holds `isAuthenticated`. `NetWorkApp` shows `HomeView` only when it's true and a user ID exists, passing `currentUserID` down; otherwise it shows `ContentView` (the start screen), whose `.id(UUID())` resets it to a fresh state after sign-out.
 - **Shared behavior via protocols:** `UserProfileDataProvider` lets one profile UI render either the current user or another user; `HitRequestTracking` gives any ViewModel that shows hit posts the same send/cancel/accept request logic through a protocol extension.
 
 ## Directory Layout
@@ -64,5 +64,6 @@ NetWork/
 - **Firestore listeners** are stored as `ListenerRegistration` and removed in `deinit`.
 - **`UserStub`** is a lightweight value type used when a full `UserProfile` isn't needed (e.g., friend lists, search results).
 - **Singletons:** `AuthenticationManager.shared` and `CurrentUserService.shared`; do not create additional instances.
+- **Current user ID:** views receive `currentUserID` from `HomeView`; services and view models read it with `guard let` and throw `AuthError.notSignedIn` (or return early). Never fall back to `?? ""`.
 - **No force-unwraps:** optionals are handled with `guard let`, `if let`, or `??`.
 - **Google Places** calls are made directly via `URLSession` in `GooglePlacesService`; the key comes from `Secrets.googlePlacesAPIKey`.

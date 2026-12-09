@@ -20,7 +20,7 @@ struct HitRequestService: Sendable {
     }
 
     func sendRequest(postID: String, posterID: String) async throws {
-        let requesterID = Auth.auth().currentUser?.uid ?? ""
+        guard let requesterID = Auth.auth().currentUser?.uid else { throw AuthError.notSignedIn }
         let docID = requestDocumentID(postID: postID, requesterID: requesterID)
 
         let hitRequestData: [String: Any] = [
@@ -33,7 +33,7 @@ struct HitRequestService: Sendable {
     }
 
     func cancelRequest(postID: String) async throws {
-        let requesterID = Auth.auth().currentUser?.uid ?? ""
+        guard let requesterID = Auth.auth().currentUser?.uid else { throw AuthError.notSignedIn }
         let docID = requestDocumentID(postID: postID, requesterID: requesterID)
         try await db.collection(FirestoreKeys.Collections.hitrequests).document(docID).delete()
     }
@@ -137,8 +137,9 @@ struct HitRequestService: Sendable {
     }
     
     func fetchExistingRequests() async -> [String] {
+        guard let uid = Auth.auth().currentUser?.uid else { return [] }
         guard let snapshot = try? await db.collection(FirestoreKeys.Collections.hitrequests)
-            .whereField(FirestoreKeys.HitRequestFields.requesterID, isEqualTo: Auth.auth().currentUser?.uid ?? "")
+            .whereField(FirestoreKeys.HitRequestFields.requesterID, isEqualTo: uid)
             .whereField(FirestoreKeys.HitRequestFields.status, isEqualTo: HitRequestStatus.pending.rawValue)
             .getDocuments()
         else { return [] }
@@ -166,8 +167,9 @@ struct HitRequestService: Sendable {
     }
 
     func fetchAcceptedRequests() async -> [String] {
+        guard let uid = Auth.auth().currentUser?.uid else { return [] }
         guard let snapshot = try? await db.collection(FirestoreKeys.Collections.hitrequests)
-            .whereField(FirestoreKeys.HitRequestFields.requesterID, isEqualTo: Auth.auth().currentUser?.uid ?? "")
+            .whereField(FirestoreKeys.HitRequestFields.requesterID, isEqualTo: uid)
             .whereField(FirestoreKeys.HitRequestFields.status, isEqualTo: HitRequestStatus.accepted.rawValue)
             .getDocuments()
         else { return [] }

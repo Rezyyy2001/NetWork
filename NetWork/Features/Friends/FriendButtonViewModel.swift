@@ -17,15 +17,9 @@ final class FriendButtonViewModel: ObservableObject {
     private let chatService = ChatService()
     
     let targetUserID: String
-    private let currentUserID: String
-
-    private var conversationID: String {
-        chatService.conversationID(for: currentUserID, and: targetUserID)
-    }
 
     init(targetUserID: String) {
         self.targetUserID = targetUserID
-        self.currentUserID = AuthenticationManager.shared.currentUserID ?? ""
     }
     
     func checkFriendshipStatus() {
@@ -50,6 +44,7 @@ final class FriendButtonViewModel: ObservableObject {
     }
     
     func acceptFriendRequest(for documentID: String) {
+        guard let uid = AuthenticationManager.shared.currentUserID else { return }
         Task {
             do {
                 try await friendService.acceptFriendRequest(for: documentID)
@@ -58,7 +53,8 @@ final class FriendButtonViewModel: ObservableObject {
                 self.errorMessage = error.localizedDescription
                 return
             }
-            try? await chatService.createConversation(conversationID: conversationID, participants: [currentUserID, targetUserID])
+            let conversationID = chatService.conversationID(for: uid, and: targetUserID)
+            try? await chatService.createConversation(conversationID: conversationID, participants: [uid, targetUserID])
         }
     }
     

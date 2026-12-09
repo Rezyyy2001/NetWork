@@ -20,7 +20,7 @@ struct BusinessCardService: Sendable {
 
     func saveBusinessCard(cardID: String?, isActive: Bool, city: String, serviceType: String, pricing: Int, description: String, tags: [String], phoneNumber: String?, email: String?, insta: String?, backgroundPic: String?) async throws {
         guard let user = Auth.auth().currentUser else {
-            throw NSError(domain: "No authenticated user found.", code: 0, userInfo: nil)
+            throw AuthError.notSignedIn
         }
 
         let userDoc = try await db.collection(FirestoreKeys.Collections.users).document(user.uid).getDocument()
@@ -54,8 +54,9 @@ struct BusinessCardService: Sendable {
     }
     
     func fetchUserCard() async throws -> [BusinessCard] {
+        guard let uid = Auth.auth().currentUser?.uid else { throw AuthError.notSignedIn }
         let query: Query = db.collection(FirestoreKeys.Collections.businessCard)
-            .whereField(FirestoreKeys.BusinessCardFields.userID, isEqualTo: Auth.auth().currentUser?.uid ?? "")
+            .whereField(FirestoreKeys.BusinessCardFields.userID, isEqualTo: uid)
             .limit(to: 10)
         do {
             let snapshot = try await query.getDocuments()
@@ -99,7 +100,7 @@ struct BusinessCardService: Sendable {
 
     func recordSwipe(cardID: String, direction: SwipeDirection) async throws {
         guard let uid = Auth.auth().currentUser?.uid else {
-            throw NSError(domain: "No authenticated user found.", code: 0, userInfo: nil)
+            throw AuthError.notSignedIn
         }
         let ref = db.collection(FirestoreKeys.Collections.users).document(uid)
             .collection(FirestoreKeys.Collections.swipedCards).document(cardID)
@@ -194,7 +195,7 @@ struct BusinessCardService: Sendable {
     
     func likeCard(cardID: String) async throws {
         guard let uid = Auth.auth().currentUser?.uid else {
-            throw NSError(domain: "No authenticated user found.", code: 0, userInfo: nil)
+            throw AuthError.notSignedIn
         }
         let cardRef = db.collection(FirestoreKeys.Collections.businessCard).document(cardID)
         let likeRef = cardRef.collection(FirestoreKeys.Collections.likes).document(uid)
@@ -216,10 +217,11 @@ struct BusinessCardService: Sendable {
     }
     
     func hasLiked(cardID: String) async -> Bool {
+        guard let uid = Auth.auth().currentUser?.uid else { return false }
         let doc = try? await db.collection(FirestoreKeys.Collections.businessCard)
             .document(cardID)
             .collection(FirestoreKeys.Collections.likes)
-            .document(Auth.auth().currentUser?.uid ?? "")
+            .document(uid)
             .getDocument()
         return doc?.exists ?? false
     }

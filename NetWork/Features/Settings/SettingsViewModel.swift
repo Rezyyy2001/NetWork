@@ -86,9 +86,10 @@ final class SettingsViewModel: ObservableObject, UserProfileDataProvider {
     }
     
     func changePhoto() async -> String? {
-        await PhotoUploadService.upload(
+        guard let uid = AuthenticationManager.shared.currentUserID else { return nil }
+        return await PhotoUploadService.upload(
             selectedImage,
-            to: "users/\(AuthenticationManager.shared.currentUserID ?? "").jpg",
+            to: "users/\(uid).jpg",
             fallback: profilePictureURL
         )
     }

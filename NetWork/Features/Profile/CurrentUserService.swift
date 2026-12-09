@@ -17,7 +17,7 @@ final class CurrentUserService: Sendable {
     // Update profile information in Firebase Auth and Firestore
     func updateProfile(name: String, UTR: Double, USTA: Double, usualSpot: String, bio: String, profilePictureURL: String) async throws {
         guard let user = Auth.auth().currentUser else {
-            throw NSError(domain: "No authenticated user found.", code: 0, userInfo: nil)
+            throw AuthError.notSignedIn
         }
 
         let changeRequest = user.createProfileChangeRequest()
@@ -40,7 +40,7 @@ final class CurrentUserService: Sendable {
     // Fetch user profile data from Firestore
     func fetchUserProfile() async throws -> UserProfile {
         guard let user = Auth.auth().currentUser else {
-            throw NSError(domain: "No authenticated user found.", code: 0, userInfo: nil)
+            throw AuthError.notSignedIn
         }
 
         let document = try await Firestore.firestore().collection(FirestoreKeys.Collections.users).document(user.uid).getDocument()
@@ -54,7 +54,7 @@ final class CurrentUserService: Sendable {
     func createUserProfile(name: String, email: String, birthday: Date?, usualSpot: String) async throws {
 
         guard let user = Auth.auth().currentUser else {
-            throw NSError(domain: "No authenticated user found.", code: 0, userInfo: nil)
+            throw AuthError.notSignedIn
         }
 
         let userData: [String: Any] = [

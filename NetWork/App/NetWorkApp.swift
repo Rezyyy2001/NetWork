@@ -15,8 +15,8 @@ struct NetWorkApp: App {
     
     var body: some Scene {
         WindowGroup {
-            if authState.isAuthenticated {
-                HomeView()
+            if authState.isAuthenticated, let uid = AuthenticationManager.shared.currentUserID {
+                HomeView(currentUserID: uid)
                     .environmentObject(authState)
             } else {
                 ContentView()

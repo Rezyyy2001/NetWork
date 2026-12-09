@@ -1,3 +1,5 @@
 .DS_Store
 xcuserdata
 Secrets.xcconfig
+GoogleService-Info.plist
+

@@ -8,23 +8,25 @@
 import SwiftUI
 
 struct HomeView: View {
+    let currentUserID: String
+
     var body: some View {
         TabView {
             HitsView()
                 .tabItem { Label("Hits", systemImage: "figure.tennis") }
-            ServiceView()
+            ServiceView(currentUserID: currentUserID)
                 .tabItem { Label("Service", systemImage: "globe") }
             PostView()
                 .tabItem { Label("Post", systemImage: "plus.app") }
             SearchView()
                 .tabItem { Label("Search", systemImage: "magnifyingglass") }
-            ProfileView()
+            ProfileView(currentUserID: currentUserID)
                 .tabItem { Label("Profile", systemImage: "person") }
         }
     }
 }
 
 #Preview {
-    HomeView()
+    HomeView(currentUserID: "preview-user")
 }
 

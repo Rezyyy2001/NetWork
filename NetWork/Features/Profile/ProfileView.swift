@@ -10,9 +10,13 @@ import FirebaseAuth
 
 struct ProfileView: View {
     @StateObject private var currentUserViewModel = CurrentUserProfileViewModel()
-    @StateObject private var userPostsViewModel = UserPostsViewModel(userID: Auth.auth().currentUser?.uid ?? "")
-    
+    @StateObject private var userPostsViewModel: UserPostsViewModel
+
     @EnvironmentObject var authState: AuthState
+
+    init(currentUserID: String) {
+        _userPostsViewModel = StateObject(wrappedValue: UserPostsViewModel(userID: currentUserID))
+    }
     
     var body: some View {
         NavigationStack {
@@ -98,5 +102,5 @@ struct ProfileView: View {
 }
 
 #Preview {
-    ProfileView()
+    ProfileView(currentUserID: "preview-user")
 }

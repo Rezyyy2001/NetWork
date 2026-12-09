@@ -13,7 +13,7 @@ struct ServiceView: View {
     @State private var userStub: UserStub?
     @State private var selectedCardID: String?
 
-    let currentUserID = Auth.auth().currentUser?.uid ?? ""
+    let currentUserID: String
 
     var body: some View {
         NavigationStack {
@@ -85,5 +85,5 @@ private struct DeckMessageView: View {
 }
 
 #Preview {
-    ServiceView()
+    ServiceView(currentUserID: "preview-user")
 }

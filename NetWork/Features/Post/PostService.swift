@@ -15,7 +15,7 @@ struct PostService: Sendable {
     
     func savePost(post: HitPost) async throws {
         guard let user = Auth.auth().currentUser else {
-            throw NSError(domain: "No authenticated user found.", code: 0, userInfo: nil)
+            throw AuthError.notSignedIn
         }
         
         var postData: [String: Any] = [

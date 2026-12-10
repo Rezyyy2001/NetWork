@@ -97,6 +97,7 @@ struct EditServiceSection: View {
                     }
                     .buttonStyle(.borderless)
                     .onChange(of: selectedItem) {
+                        guard selectedItem != nil else { return }
                         Task {
                             do {
                                 if let data = try await selectedItem?.loadTransferable(type: Data.self),

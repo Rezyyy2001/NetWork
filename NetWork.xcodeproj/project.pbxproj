@@ -18,7 +18,18 @@
 		5BD0569A2C968C0C00E6DADA /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 5BD056992C968C0C00E6DADA /* Assets.xcassets */; };
 /* End PBXBuildFile section */
 
+/* Begin PBXContainerItemProxy section */
+		5B4D494430CB53BD00419B2D /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 5BD0568A2C968C0900E6DADA /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 5BD056912C968C0900E6DADA;
+			remoteInfo = NetWork;
+		};
+/* End PBXContainerItemProxy section */
+
 /* Begin PBXFileReference section */
+		5B4D494030CB53BD00419B2D /* NetWorkTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = NetWorkTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		5B9579232F355DBB00EDC584 /* Secrets.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Secrets.xcconfig; sourceTree = "<group>"; };
 		5B9579252F355E6000EDC584 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		5BC98D0D2CF59E6A00D9A485 /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
@@ -27,6 +38,7 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
+		5B4D494130CB53BD00419B2D /* NetWorkTests */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = NetWorkTests; sourceTree = "<group>"; };
 		5B8F2CC92F7C9995005435A8 /* Preview Content */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = "Preview Content"; sourceTree = "<group>"; };
 		5B8F2CCB2F7DB702005435A8 /* App */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = App; sourceTree = "<group>"; };
 		5B8F2CCD2F7DB72A005435A8 /* Core */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Core; sourceTree = "<group>"; };
@@ -35,6 +47,13 @@
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		5B4D493D30CB53BD00419B2D /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		5BD0568F2C968C0900E6DADA /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -65,6 +84,7 @@
 				5BD056942C968C0900E6DADA /* NetWork */,
 				5B9579252F355E6000EDC584 /* Info.plist */,
 				5B9579232F355DBB00EDC584 /* Secrets.xcconfig */,
+				5B4D494130CB53BD00419B2D /* NetWorkTests */,
 				5BC98D122CF6740D00D9A485 /* Frameworks */,
 				5BD056932C968C0900E6DADA /* Products */,
 			);
@@ -74,6 +94,7 @@
 			isa = PBXGroup;
 			children = (
 				5BD056922C968C0900E6DADA /* NetWork.app */,
+				5B4D494030CB53BD00419B2D /* NetWorkTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -95,6 +116,29 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		5B4D493F30CB53BD00419B2D /* NetWorkTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 5B4D494630CB53BD00419B2D /* Build configuration list for PBXNativeTarget "NetWorkTests" */;
+			buildPhases = (
+				5B4D493C30CB53BD00419B2D /* Sources */,
+				5B4D493D30CB53BD00419B2D /* Frameworks */,
+				5B4D493E30CB53BD00419B2D /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				5B4D494530CB53BD00419B2D /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				5B4D494130CB53BD00419B2D /* NetWorkTests */,
+			);
+			name = NetWorkTests;
+			packageProductDependencies = (
+			);
+			productName = NetWorkTests;
+			productReference = 5B4D494030CB53BD00419B2D /* NetWorkTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 		5BD056912C968C0900E6DADA /* NetWork */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 5BD056A02C968C0C00E6DADA /* Build configuration list for PBXNativeTarget "NetWork" */;
@@ -126,9 +170,13 @@
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
-				LastSwiftUpdateCheck = 1540;
+				LastSwiftUpdateCheck = 2620;
 				LastUpgradeCheck = 2620;
 				TargetAttributes = {
+					5B4D493F30CB53BD00419B2D = {
+						CreatedOnToolsVersion = 26.2;
+						TestTargetID = 5BD056912C968C0900E6DADA;
+					};
 					5BD056912C968C0900E6DADA = {
 						CreatedOnToolsVersion = 15.4;
 					};
@@ -154,11 +202,19 @@
 			projectRoot = "";
 			targets = (
 				5BD056912C968C0900E6DADA /* NetWork */,
+				5B4D493F30CB53BD00419B2D /* NetWorkTests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		5B4D493E30CB53BD00419B2D /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		5BD056902C968C0900E6DADA /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -171,6 +227,13 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		5B4D493C30CB53BD00419B2D /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		5BD0568E2C968C0900E6DADA /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -180,7 +243,57 @@
 		};
 /* End PBXSourcesBuildPhase section */
 
+/* Begin PBXTargetDependency section */
+		5B4D494530CB53BD00419B2D /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 5BD056912C968C0900E6DADA /* NetWork */;
+			targetProxy = 5B4D494430CB53BD00419B2D /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
 /* Begin XCBuildConfiguration section */
+		5B4D494730CB53BD00419B2D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.2;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = me.NetWorkTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/NetWork.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/NetWork";
+			};
+			name = Debug;
+		};
+		5B4D494830CB53BD00419B2D /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.2;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = me.NetWorkTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/NetWork.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/NetWork";
+			};
+			name = Release;
+		};
 		5BD0569E2C968C0C00E6DADA /* Debug */ = {
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 5B9579232F355DBB00EDC584 /* Secrets.xcconfig */;
@@ -369,6 +482,15 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		5B4D494630CB53BD00419B2D /* Build configuration list for PBXNativeTarget "NetWorkTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				5B4D494730CB53BD00419B2D /* Debug */,
+				5B4D494830CB53BD00419B2D /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		5BD0568D2C968C0900E6DADA /* Build configuration list for PBXProject "NetWork" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (

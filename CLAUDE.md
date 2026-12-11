@@ -15,7 +15,7 @@ This is a pure Xcode project — no SPM manifest, CocoaPods, or Makefile.
 - **Build/Run:** Open `NetWork.xcodeproj` in Xcode, select a simulator, and press ⌘R.
 - **API Keys:** `Secrets.xcconfig` (git-ignored) is injected at build time via `Info.plist`; the `Secrets` enum reads the values from the bundle at runtime.
 - **Firebase:** `GoogleService-Info.plist` must be present for Firebase to initialize.
-- **No test target exists** yet, so there is no `xcodebuild test` command to run.
+- **Tests:** `NetWorkTests` uses Swift Testing (`@Test`, `#expect`). Run with ⌘U in Xcode. Unit tests cover logic in isolation; Firebase-backed services are replaced with fakes rather than called directly.
 
 ## Architecture
 

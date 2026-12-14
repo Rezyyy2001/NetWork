@@ -57,8 +57,25 @@ struct UserPostsViewModelTests {
             errorToThrow: URLError(.notConnectedToInternet)
         )
         let viewModel = UserPostsViewModel(userID: "test-user", service: fake)
+        
         await viewModel.fetchTask?.value
+        
         #expect(viewModel.errorMessage != nil)
+    }
+    
+    @Test func pastHitsArePresentInHits() async {
+        let fake = FakePostService(
+            activePosts: [makePost(id: "active-1")],
+            pastPosts: [makePost(id: "past-1")]
+        )
+        let viewModel = UserPostsViewModel(userID: "test-user", service: fake, autoFetch: false)
+        
+        viewModel.active = false // Meaning user clicked the past tab
+        viewModel.fetchUserPosts()
+        
+        await viewModel.fetchTask?.value
+
+        #expect(viewModel.hits.map(\.id) == ["past-1"])
     }
 
     // MARK: - Helpers

@@ -51,6 +51,15 @@ struct UserPostsViewModelTests {
         // Then: hits shows Active (the last tap), not the stale Past result
         #expect(viewModel.hits.map(\.id) == ["active-1"])
     }
+    
+    @Test func errorMessageIsNotNillWhenTriggered() async {
+        let fake = FakePostService(
+            errorToThrow: URLError(.notConnectedToInternet)
+        )
+        let viewModel = UserPostsViewModel(userID: "test-user", service: fake)
+        await viewModel.fetchTask?.value
+        #expect(viewModel.errorMessage != nil)
+    }
 
     // MARK: - Helpers
 

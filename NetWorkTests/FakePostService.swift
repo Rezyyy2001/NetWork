@@ -12,8 +12,12 @@ struct FakePostService: PostServicing {
     var activePosts: [HitPost] = []
     var pastPosts: [HitPost] = []
     var pastDelay: Duration = .zero
+    var errorToThrow: Error? = nil
 
     func fetchUserPosts(userID: String, active: Bool) async throws -> [HitPost] {
+        if let errorToThrow {
+            throw errorToThrow
+        }
         if active {
             return activePosts
         }

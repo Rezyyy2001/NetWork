@@ -9,7 +9,7 @@ import Foundation
 
 @MainActor
 final class UserPostsViewModel: ObservableObject, HitRequestTracking {
-    private let service = PostService()
+    private let service: any PostServicing
     let hitRequestService = HitRequestService()
 
     @Published var hits: [HitPost] = []
@@ -19,10 +19,11 @@ final class UserPostsViewModel: ObservableObject, HitRequestTracking {
     @Published var errorMessage: String?
 
     private let userID: String
-    private var fetchTask: Task<Void, Never>?
+    private(set) var fetchTask: Task<Void, Never>?
 
-    init(userID: String, autoFetch: Bool = true) {
+    init(userID: String, service: any PostServicing = PostService(), autoFetch: Bool = true) {
         self.userID = userID
+        self.service = service
         if autoFetch {
             fetchUserPosts()
         }

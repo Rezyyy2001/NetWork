@@ -10,7 +10,11 @@ import Foundation
 import FirebaseFirestore
 import FirebaseAuth
 
-struct PostService: Sendable {
+protocol PostServicing: Sendable {
+    func fetchUserPosts(userID: String, active: Bool) async throws -> [HitPost]
+}
+
+struct PostService: PostServicing {
     private let db = Firestore.firestore()
     
     func savePost(post: HitPost) async throws {

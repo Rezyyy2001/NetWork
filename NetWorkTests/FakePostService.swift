@@ -9,9 +9,17 @@
 import Foundation
 
 struct FakePostService: PostServicing {
-    var postsToReturn: [HitPost] = []
-    
+    var activePosts: [HitPost] = []
+    var pastPosts: [HitPost] = []
+    var pastDelay: Duration = .zero
+
     func fetchUserPosts(userID: String, active: Bool) async throws -> [HitPost] {
-        return postsToReturn
+        if active {
+            return activePosts
+        }
+        // try? so cancellation doesn't stop the sleep early: like Firestore,
+        // a cancelled request still finishes and returns its result.
+        try? await Task.sleep(for: pastDelay)
+        return pastPosts
     }
 }

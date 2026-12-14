@@ -14,7 +14,7 @@ struct UserPostsViewModelTests {
 
     @Test func fetchPutsServicePostsInHits() async {
         // Given: the service will return two posts
-        let fake = FakePostService(postsToReturn: [
+        let fake = FakePostService(activePosts: [
             makePost(id: "post-1"),
             makePost(id: "post-2")
         ])
@@ -25,6 +25,31 @@ struct UserPostsViewModelTests {
 
         // Then: hits contains exactly those posts
         #expect(viewModel.hits.map(\.id) == ["post-1", "post-2"])
+    }
+
+    @Test func staleFetchDoesNotOverwriteNewerResult() async {
+        // Given: Past is slow, Active is fast
+        let fake = FakePostService(
+            activePosts: [makePost(id: "active-1")],
+            pastPosts: [makePost(id: "past-1")],
+            pastDelay: .milliseconds(200)
+        )
+        let viewModel = UserPostsViewModel(userID: "test-user", service: fake, autoFetch: false)
+
+        // When: the user taps Past, then quickly taps Active
+        viewModel.active = false
+        viewModel.fetchUserPosts()
+        let pastTask = viewModel.fetchTask
+
+        viewModel.active = true
+        viewModel.fetchUserPosts()
+
+        // Wait for both: Active finishes first, the stale Past fetch finishes last
+        await viewModel.fetchTask?.value
+        await pastTask?.value
+
+        // Then: hits shows Active (the last tap), not the stale Past result
+        #expect(viewModel.hits.map(\.id) == ["active-1"])
     }
 
     // MARK: - Helpers

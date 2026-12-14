@@ -19,7 +19,7 @@ final class UserPostsViewModel: ObservableObject, HitRequestTracking {
     @Published var errorMessage: String?
 
     private let userID: String
-    private var fetchTask: Task<Void, Never>?
+    private(set) var fetchTask: Task<Void, Never>?
 
     init(userID: String, service: any PostServicing = PostService(), autoFetch: Bool = true) {
         self.userID = userID

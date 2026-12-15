@@ -10,7 +10,14 @@ import Foundation
 import FirebaseFirestore
 import FirebaseAuth
 
-struct HitRequestService: Sendable {
+protocol HitRequestServicing: Sendable {
+    func sendRequest(postID: String, posterID: String) async throws
+    func cancelRequest(postID: String) async throws
+    func fetchExistingRequests() async -> [String]
+    func fetchAcceptedRequests() async -> [String]
+}
+
+struct HitRequestService: HitRequestServicing {
     static let lateWarningWindow: TimeInterval = 3600
 
     private let db = Firestore.firestore()

@@ -12,7 +12,7 @@ protocol HitRequestTracking: AnyObject {
     var requestedPostIDs: Set<String> { get set }
     var acceptedPostIDs: Set<String> { get set }
     var errorMessage: String? { get set }
-    var hitRequestService: HitRequestService { get }
+    var hitRequestService: any HitRequestServicing { get }
 }
 
 extension HitRequestTracking {

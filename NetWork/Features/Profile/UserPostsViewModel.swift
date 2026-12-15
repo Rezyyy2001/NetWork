@@ -10,7 +10,7 @@ import Foundation
 @MainActor
 final class UserPostsViewModel: ObservableObject, HitRequestTracking {
     private let service: any PostServicing
-    let hitRequestService = HitRequestService()
+    let hitRequestService: any HitRequestServicing
 
     @Published var hits: [HitPost] = []
     @Published var active: Bool = true
@@ -21,9 +21,13 @@ final class UserPostsViewModel: ObservableObject, HitRequestTracking {
     private let userID: String
     private(set) var fetchTask: Task<Void, Never>?
 
-    init(userID: String, service: any PostServicing = PostService(), autoFetch: Bool = true) {
+    init(userID: String,
+         service: any PostServicing = PostService(),
+         hitRequestService: any HitRequestServicing = HitRequestService(),
+         autoFetch: Bool = true) {
         self.userID = userID
         self.service = service
+        self.hitRequestService = hitRequestService
         if autoFetch {
             fetchUserPosts()
         }

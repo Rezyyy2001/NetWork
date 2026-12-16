@@ -156,6 +156,7 @@ struct HitRequestService: HitRequestServicing {
         }
     }
 
+    // Profiles of users accepted to one specific post
     func fetchAcceptedRequest(postID: String) async -> [HitRequestProfile] {
         guard let snapshot = try? await db.collection(FirestoreKeys.Collections.hitrequests)
             .whereField(FirestoreKeys.HitRequestFields.postID, isEqualTo: postID)
@@ -173,6 +174,7 @@ struct HitRequestService: HitRequestServicing {
         return await fetchProfiles(for: requesterID)
     }
 
+    // Post IDs the signed-in userhas been accepted to
     func fetchAcceptedRequests() async -> [String] {
         guard let uid = Auth.auth().currentUser?.uid else { return [] }
         guard let snapshot = try? await db.collection(FirestoreKeys.Collections.hitrequests)

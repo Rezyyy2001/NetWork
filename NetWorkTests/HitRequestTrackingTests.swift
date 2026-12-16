@@ -25,9 +25,47 @@ struct HitRequestTrackingTests {
     
     @Test func sendRequestAddsPostID() async {
         // Given
+        let fake = FakeHitRequestService()
+        let tracker = TestTracker(service: fake)
+        let post = makePost(id: "123")
+        // When and wait
+        await tracker.sendRequest(for: post).value
+        // Then
+        #expect(tracker.requestedPostIDs == ["123"])
+    }
+    
+    @Test func cancelRequestRemovesPostID() async {
+        // Given
+        let fake = FakeHitRequestService()
+        let tracker = TestTracker(service: fake)
+        let post = makePost(id: "123")
+        // When
+        await tracker.sendRequest(for: post).value
+        // Wait
+        await tracker.cancelRequest(for: post).value
+        // Then
+        #expect(tracker.requestedPostIDs.isEmpty)
+    }
+    
+    @Test func fetchExistingRequestsSetsRequestedPostIDs() async {
+        // Given
+        let fake = FakeHitRequestService(existingRequestIDs: ["post-1", "post-2"])
+        let tracker = TestTracker(service: fake)
+        // When
+        await tracker.fetchExistingRequests().value
+        // Then
+        #expect(tracker.requestedPostIDs == ["post-1", "post-2"])
+    }
+    
+    @Test func fetchAcceptedRequestsSetsAcceptedPostIDs() async {
+        let fake = FakeHitRequestService(acceptedRequestsIDs: ["post-1", "post-2"])
+        let tracker = TestTracker(service: fake)
+        await tracker.fetchAcceptedRequests().value
+        #expect(tracker.acceptedPostIDs == ["post-1", "post-2"])
     }
     
     // MARK: - Helpers
+    
     private func makePost(id: String) -> HitPost {
         HitPost(
             id: id,

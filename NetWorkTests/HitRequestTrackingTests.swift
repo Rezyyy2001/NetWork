@@ -78,6 +78,22 @@ struct HitRequestTrackingTests {
         #expect(tracker.requestedPostIDs.isEmpty)
     }
     
+    @Test func cancelRequestFailureKeepsPostID() async {
+        // given
+        let fake = FakeHitRequestService(
+            errorToThrow: URLError(.badServerResponse)
+        )
+        let tracker = TestTracker(service: fake)
+        tracker.requestedPostIDs = ["123"]
+        let post = makePost(id: "123")
+        
+        // when
+        await tracker.cancelRequest(for: post).value
+        // then
+        #expect(tracker.errorMessage != nil)
+        #expect(tracker.requestedPostIDs == ["123"])
+    }
+    
     // MARK: - Helpers
     
     private func makePost(id: String) -> HitPost {

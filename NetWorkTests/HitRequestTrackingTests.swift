@@ -64,6 +64,20 @@ struct HitRequestTrackingTests {
         #expect(tracker.acceptedPostIDs == ["post-1", "post-2"])
     }
     
+    @Test func sendRequestFailureSetsError() async {
+        // given
+        let fake = FakeHitRequestService(
+            errorToThrow: URLError(.badServerResponse)
+        )
+        let tracker = TestTracker(service: fake)
+        let post = makePost(id: "123")
+        // when
+        await tracker.sendRequest(for: post).value
+        // then
+        #expect(tracker.errorMessage != nil)
+        #expect(tracker.requestedPostIDs.isEmpty)
+    }
+    
     // MARK: - Helpers
     
     private func makePost(id: String) -> HitPost {

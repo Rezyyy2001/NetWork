@@ -94,9 +94,36 @@ struct HitRequestTrackingTests {
         #expect(tracker.requestedPostIDs == ["123"])
     }
     
+    @Test func lateRequestWarningDisplays() {
+        // Given
+        let fake = FakeHitRequestService()
+        let tracker = TestTracker(service: fake)
+        let post = makePost(id: "123", date: Date().addingTimeInterval(1800))
+        // When
+        let isLate = tracker.isRequestingLate(for: post)
+        // Then
+        #expect(isLate)
+    }
+    
+    @Test func requestFarAheadIsNotLate() {
+        let fake = FakeHitRequestService()
+        let tracker = TestTracker(service: fake)
+        let post = makePost(id: "123", date: Date().addingTimeInterval(7200))
+        let isLate = tracker.isRequestingLate(for: post)
+        #expect(!isLate)
+    }
+    
+    @Test func requestForPastHitIsNotLate() {
+        let fake = FakeHitRequestService()
+        let tracker = TestTracker(service: fake)
+        let post = makePost(id: "123", date: Date().addingTimeInterval(-3600))
+        let isLate = tracker.isRequestingLate(for: post)
+        #expect(!isLate)
+    }
+    
     // MARK: - Helpers
     
-    private func makePost(id: String) -> HitPost {
+    private func makePost(id: String, date: Date = Date()) -> HitPost {
         HitPost(
             id: id,
             userID: "test-user",
@@ -105,7 +132,7 @@ struct HitRequestTrackingTests {
             posterUSTA: nil,
             location: "Test Court",
             city: "Test City",
-            date: Date(),
+            date: date,
             extraInfo: "",
             numberOfPeople: 2,
             isPublic: true,

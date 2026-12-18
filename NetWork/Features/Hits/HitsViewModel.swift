@@ -11,7 +11,7 @@ import FirebaseFirestore
 final class HitsViewModel: ObservableObject, HitRequestTracking {
     private let postService = PostService()
     private let friendService = FriendService()
-    let hitRequestService = HitRequestService()
+    let hitRequestService: any HitRequestServicing
     
     @Published var hits: [HitPost] = []
     
@@ -29,6 +29,10 @@ final class HitsViewModel: ObservableObject, HitRequestTracking {
     @Published var acceptedPostIDs: Set<String> = []
 
     @Published var errorMessage: String?
+    
+    init(hitRequestService: any HitRequestServicing = HitRequestService()) {
+        self.hitRequestService = hitRequestService
+    }
 
     func fetchPosts() {
         Task { await fetchPostsAsync() }

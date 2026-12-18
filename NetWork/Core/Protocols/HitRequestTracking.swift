@@ -12,12 +12,13 @@ protocol HitRequestTracking: AnyObject {
     var requestedPostIDs: Set<String> { get set }
     var acceptedPostIDs: Set<String> { get set }
     var errorMessage: String? { get set }
-    var hitRequestService: HitRequestService { get }
+    var hitRequestService: any HitRequestServicing { get }
 }
 
 extension HitRequestTracking {
-    func sendRequest(for post: HitPost) {
-        Task {
+    @discardableResult
+    func sendRequest(for post: HitPost) -> Task<Void, Never> {
+        return Task {
             do {
                 try await hitRequestService.sendRequest(postID: post.id, posterID: post.userID)
                 requestedPostIDs.insert(post.id)
@@ -27,8 +28,9 @@ extension HitRequestTracking {
         }
     }
 
-    func cancelRequest(for post: HitPost) {
-        Task {
+    @discardableResult
+    func cancelRequest(for post: HitPost) -> Task<Void, Never> {
+        return Task {
             do {
                 try await hitRequestService.cancelRequest(postID: post.id)
                 requestedPostIDs.remove(post.id)
@@ -38,15 +40,17 @@ extension HitRequestTracking {
         }
     }
 
-    func fetchExistingRequests() {
-        Task {
+    @discardableResult
+    func fetchExistingRequests() -> Task<Void, Never> {
+        return Task {
             let postIDs = await hitRequestService.fetchExistingRequests()
             requestedPostIDs = Set(postIDs)
         }
     }
 
-    func fetchAcceptedRequests() {
-        Task {
+    @discardableResult
+    func fetchAcceptedRequests() -> Task<Void, Never> {
+        return Task {
             let postIDs = await hitRequestService.fetchAcceptedRequests()
             acceptedPostIDs = Set(postIDs)
         }

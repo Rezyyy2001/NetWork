@@ -9,7 +9,23 @@ import Foundation
 @preconcurrency import FirebaseFirestore
 import FirebaseAuth
 
-struct BusinessCardService: Sendable {
+protocol BusinessCardServicing: Sendable {
+    func saveBusinessCard(cardID: String?,
+                     isActive: Bool,
+                     city: String,
+                     serviceType: String,
+                     pricing: Int,
+                     description: String,
+                     tags: [String],
+                     phoneNumber: String?,
+                     email: String?,
+                     insta: String?,
+                     backgroundPic: String?
+    ) async throws
+    func fetchUserCard() async throws -> [BusinessCard] 
+}
+
+struct BusinessCardService: Sendable, BusinessCardServicing {
 
     static let rightSwipeCooldownDays = 21
     private static let maxReviewCards = 50

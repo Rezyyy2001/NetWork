@@ -34,9 +34,13 @@ final class EditServiceViewModel: ObservableObject {
     @Published var isSaving = false
 
     private var cardID: String? = nil
-
-    private let service = BusinessCardService()
     
+    private let service: any BusinessCardServicing
+    
+    init(service: any BusinessCardServicing = BusinessCardService()) {
+        self.service = service
+    }
+
     func saveBusinessCard() async {
         guard !isSaving else { return }
         isSaving = true

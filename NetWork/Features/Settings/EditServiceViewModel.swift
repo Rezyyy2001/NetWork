@@ -36,9 +36,12 @@ final class EditServiceViewModel: ObservableObject {
     private var cardID: String? = nil
     
     private let service: any BusinessCardServicing
-    
-    init(service: any BusinessCardServicing = BusinessCardService()) {
+    private let photoUploader: any PhotoUploading
+
+    init(service: any BusinessCardServicing = BusinessCardService(),
+         photoUploader: any PhotoUploading = PhotoUploadService()) {
         self.service = service
+        self.photoUploader = photoUploader
     }
 
     func saveBusinessCard() async {
@@ -96,10 +99,9 @@ final class EditServiceViewModel: ObservableObject {
     }
     
     func changePhoto() async -> String? {
-        guard let uid = AuthenticationManager.shared.currentUserID else { return nil }
-        return await PhotoUploadService.upload(
+        await photoUploader.upload(
             selectedBackgroundPic,
-            to: "businessCards/\(uid)/background.jpg",
+            to: .businessCardBackground,
             fallback: backgroundPic
         )
     }

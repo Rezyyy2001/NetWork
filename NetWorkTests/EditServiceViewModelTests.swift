@@ -11,6 +11,7 @@ import Foundation
 
 @MainActor
 struct EditServiceViewModelTests {
+    
     @Test func saveSuccessClosesEditing() async {
         // Given
         let cardService = FakeBusinessCardService()
@@ -23,6 +24,16 @@ struct EditServiceViewModelTests {
         #expect(viewModel.isEditingService == false)
     }
     
+    @Test func isSavingResets() async {
+        let cardService = FakeBusinessCardService()
+        let photoService = FakePhotoUploader()
+        let viewModel = EditServiceViewModel(service: cardService, photoUploader: photoService)
+        
+        await viewModel.saveBusinessCard()
+        
+        #expect(viewModel.isSaving == false)
+    }
+    
     @Test func doubleSaveOnlySavesOnce() async {
         let cardService = FakeBusinessCardService()
         let photoService = FakePhotoUploader()
@@ -33,5 +44,17 @@ struct EditServiceViewModelTests {
         _ = await (first, second)
         
         #expect(await cardService.saveCount == 1)
+    }
+    
+    @Test func failedSaveShowsError() async {
+        let cardService = FakeBusinessCardService(errorToThrow: URLError(.badServerResponse))
+        let photoService = FakePhotoUploader()
+        let viewModel = EditServiceViewModel(service: cardService, photoUploader: photoService)
+        
+        await viewModel.saveBusinessCard()
+        
+        #expect(viewModel.errorMessage == "Could not save")
+        #expect(viewModel.showErrorAlert == true)
+        #expect(viewModel.isSaving == false)
     }
 }

@@ -69,4 +69,15 @@ struct EditServiceViewModelTests {
         #expect(viewModel.showErrorAlert == true)
         #expect(await cardService.saveCount == 0)
     }
+    
+    @Test func saveUsesUploadedPhotoURL() async {
+        let uploadedURL = "https://example.com/background.jpg"
+        let cardService = FakeBusinessCardService()
+        let photoService = FakePhotoUploader(urlToReturn: uploadedURL)
+        let viewModel = EditServiceViewModel(service: cardService, photoUploader: photoService)
+        
+        await viewModel.saveBusinessCard()
+        
+        #expect(await cardService.lastSavedBackgroundPic == uploadedURL)
+    }
 }

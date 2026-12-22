@@ -57,4 +57,16 @@ struct EditServiceViewModelTests {
         #expect(viewModel.showErrorAlert == true)
         #expect(viewModel.isSaving == false)
     }
+    
+    @Test func photoUploadFailShowsError() async {
+        let cardService = FakeBusinessCardService()
+        let photoService = FakePhotoUploader(urlToReturn: nil)
+        let viewModel = EditServiceViewModel(service: cardService, photoUploader: photoService)
+        
+        await viewModel.saveBusinessCard()
+        
+        #expect(viewModel.errorMessage == "Could not change background photo")
+        #expect(viewModel.showErrorAlert == true)
+        #expect(await cardService.saveCount == 0)
+    }
 }

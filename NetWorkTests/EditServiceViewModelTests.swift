@@ -80,4 +80,49 @@ struct EditServiceViewModelTests {
         
         #expect(await cardService.lastSavedBackgroundPic == uploadedURL)
     }
+    
+    @Test func fetchCardPicksMatchingServiceType() async {
+        let stringingCard = makeCard(id: "card-1", serviceType: .stringing, city: "Boston", pricing: 40)
+        let lessonCard = makeCard(id: "card-2", serviceType: .lessons, city: "Malden", pricing: 130)
+        
+        let cardService = FakeBusinessCardService(cardsToReturn: [stringingCard, lessonCard])
+        let photoService = FakePhotoUploader()
+        let viewModel = EditServiceViewModel(service: cardService, photoUploader: photoService)
+        
+        await viewModel.fetchUserCard(for: .lessons)
+        
+        #expect(viewModel.city == "Malden")
+        #expect(viewModel.pricing == 130)
+    }
+    
+    // MARK: - Helpers
+    
+    private func makeCard(id: String,
+                          serviceType: ServiceType,
+                          city: String = "Test City B",
+                          pricing: Int = 50
+    ) -> BusinessCard {
+        BusinessCard(
+            id: id,
+            userID: "test-user",
+            isActive: true,
+            
+            serviceType: serviceType,
+            pricing: pricing,
+            
+            city: city,
+            likeCount: 0,
+            
+            description: "",
+            tags: [],
+
+            phoneNumber: nil,
+            email: nil,
+            insta: nil,
+            
+            cardName: "Test player",
+            profilePicture: nil,
+            backgroundPic: nil
+        )
+    }
 }

@@ -29,13 +29,19 @@ final class SettingsViewModel: ObservableObject, UserProfileDataProvider {
     @Published var selectedImage: UIImage? = nil
 
     @Published var isSaving = false
-
-    private let service = CurrentUserService.shared
     
     private let authState: AuthState
+
+    private let service: any CurrentUserServicing
     
-    init(authState: AuthState) {
+    private let photoUploader: any PhotoUploading
+    
+    init(authState: AuthState,
+         service: any CurrentUserServicing = CurrentUserService.shared,
+         photoUploader: any PhotoUploading = PhotoUploadService()) {
         self.authState = authState
+        self.service = service
+        self.photoUploader = photoUploader
     }
 
     func fetchCurrentUserProfile() async {
@@ -86,11 +92,6 @@ final class SettingsViewModel: ObservableObject, UserProfileDataProvider {
     }
     
     func changePhoto() async -> String? {
-        guard let uid = AuthenticationManager.shared.currentUserID else { return nil }
-        return await PhotoUploadService.upload(
-            selectedImage,
-            to: "users/\(uid).jpg",
-            fallback: profilePictureURL
-        )
+        await photoUploader.upload(selectedImage, to: .profilePicture, fallback: profilePictureURL)
     }
 }

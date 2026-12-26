@@ -9,9 +9,15 @@ import Foundation
 @preconcurrency import FirebaseAuth
 @preconcurrency import FirebaseFirestore
 
-final class CurrentUserService: Sendable {
+protocol CurrentUserServicing: Sendable {
+    func updateProfile(name: String, UTR: Double, USTA: Double, usualSpot: String, bio: String, profilePictureURL: String) async throws
+    func fetchUserProfile() async throws -> UserProfile
+}
+
+final class CurrentUserService: CurrentUserServicing {
 
     static let shared = CurrentUserService()
+    
     private init() {}
 
     // Update profile information in Firebase Auth and Firestore

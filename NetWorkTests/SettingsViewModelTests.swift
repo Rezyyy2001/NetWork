@@ -22,4 +22,16 @@ struct SettingsViewModelTests {
         await viewModel.saveProfile()
         #expect(viewModel.isEditingProfile == false)
     }
+    
+    @Test func isSavingResets() async {
+        let authState = AuthState()
+        let currentUserService = FakeCurrentUserService()
+        let photoService = FakePhotoUploader()
+        let viewModel = SettingsViewModel(authState: authState,
+                                          service: currentUserService,
+                                          photoUploader: photoService)
+        await viewModel.saveProfile()
+        
+        #expect(viewModel.isSaving == false)
+    }
 }

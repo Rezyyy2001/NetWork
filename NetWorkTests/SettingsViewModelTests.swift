@@ -34,4 +34,18 @@ struct SettingsViewModelTests {
         
         #expect(viewModel.isSaving == false)
     }
+    
+    @Test func doubleSaveOnlySavesOnce() async {
+        let authState = AuthState()
+        let currentUserService = FakeCurrentUserService()
+        let photoService = FakePhotoUploader()
+        let viewModel = SettingsViewModel(authState: authState,
+                                          service: currentUserService,
+                                          photoUploader: photoService)
+        async let first: Void = viewModel.saveProfile()
+        async let second: Void = viewModel.saveProfile()
+        _ = await (first, second)
+        
+        #expect(await currentUserService.updateCount == 1)
+    }
 }

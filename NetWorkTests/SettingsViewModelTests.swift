@@ -76,4 +76,16 @@ struct SettingsViewModelTests {
         #expect(viewModel.showErrorAlert == true)
         #expect(await currentUserService.updateCount == 0)
     }
+    
+    @Test func saveUsesUploadedPhotoURL() async {
+        let uploadedURL = "https://example.com/background.jpg"
+        let authState = AuthState()
+        let currentUserService = FakeCurrentUserService()
+        let photoService = FakePhotoUploader(urlToReturn: uploadedURL)
+        let viewModel = SettingsViewModel(authState: authState,
+                                          service: currentUserService,
+                                          photoUploader: photoService)
+        await viewModel.saveProfile()
+        #expect(await currentUserService.lastSavedProfilePictureURL == uploadedURL)
+    }
 }

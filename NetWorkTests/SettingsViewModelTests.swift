@@ -62,4 +62,18 @@ struct SettingsViewModelTests {
         #expect(viewModel.showErrorAlert == true)
         #expect(viewModel.isSaving == false)
     }
+    
+    @Test func photoUploadFailureShowsError() async {
+        let authState = AuthState()
+        let currentUserService = FakeCurrentUserService()
+        let photoService = FakePhotoUploader(urlToReturn: nil)
+        let viewModel = SettingsViewModel(authState: authState,
+                                          service: currentUserService,
+                                          photoUploader: photoService)
+        
+        await viewModel.saveProfile()
+        #expect(viewModel.errorMessage == "Could not change photo")
+        #expect(viewModel.showErrorAlert == true)
+        #expect(await currentUserService.updateCount == 0)
+    }
 }

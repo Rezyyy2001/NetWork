@@ -48,4 +48,18 @@ struct SettingsViewModelTests {
         
         #expect(await currentUserService.updateCount == 1)
     }
+    
+    @Test func failedSaveShowsError() async {
+        let authState = AuthState()
+        let currentUserService = FakeCurrentUserService(errorToThrow: URLError(.badServerResponse))
+        let photoService = FakePhotoUploader()
+        let viewModel = SettingsViewModel(authState: authState,
+                                          service: currentUserService,
+                                          photoUploader: photoService)
+        
+        await viewModel.saveProfile()
+        #expect(viewModel.errorMessage == "Could not save profile")
+        #expect(viewModel.showErrorAlert == true)
+        #expect(viewModel.isSaving == false)
+    }
 }

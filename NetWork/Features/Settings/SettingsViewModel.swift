@@ -31,11 +31,9 @@ final class SettingsViewModel: ObservableObject, UserProfileDataProvider {
     @Published var isSaving = false
     
     private let authState: AuthState
-
     private let service: any CurrentUserServicing
-    
     private let photoUploader: any PhotoUploading
-    
+
     init(authState: AuthState,
          service: any CurrentUserServicing = CurrentUserService.shared,
          photoUploader: any PhotoUploading = PhotoUploadService()) {
@@ -92,6 +90,10 @@ final class SettingsViewModel: ObservableObject, UserProfileDataProvider {
     }
     
     func changePhoto() async -> String? {
-        await photoUploader.upload(selectedImage, to: .profilePicture, fallback: profilePictureURL)
+        await photoUploader.upload(
+            selectedImage,
+            to: .profilePicture,
+            fallback: profilePictureURL
+        )
     }
 }

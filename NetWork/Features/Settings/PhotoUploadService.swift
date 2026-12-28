@@ -35,7 +35,7 @@ struct PhotoUploadService: PhotoUploading {
         return await Self.upload(image, to: destination.path(for: uid), fallback: fallback)
     }
 
-    static func upload(_ image: UIImage?, to path: String, fallback: String?) async -> String? {
+    private static func upload(_ image: UIImage?, to path: String, fallback: String?) async -> String? {
         guard let image, let data = image.jpegData(compressionQuality: 0.8) else {
             return fallback
         }
